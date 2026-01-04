@@ -135,6 +135,38 @@
   animation: bounce-in 0.5s ease-out;
 }
 
+/* Animation cho bao lì xì khi click - đẩy ra trung tâm */
+@keyframes envelope-to-center {
+  0% {
+    transform: translate(var(--start-x, 0), var(--start-y, 0)) scale(var(--start-scale, 1));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(var(--end-scale, 1));
+    opacity: 1;
+  }
+}
+
+.animate-envelope-to-center {
+  animation: envelope-to-center 0.42s cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
+}
+
+/* Backdrop fade in */
+@keyframes backdrop-fade-in {
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    backdrop-filter: blur(4px);
+  }
+}
+
+.animate-backdrop-fade-in {
+  animation: backdrop-fade-in 0.42s ease-out forwards;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -215,5 +247,15 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  img {
+    max-width: none;
+    height: auto;
+  }
+
+  video {
+    max-width: none;
+    height: auto;
   }
 }

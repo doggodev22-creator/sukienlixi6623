@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   Home,
-  Users,
   Settings,
   LogOut,
   ChevronLeft,
@@ -10,6 +9,7 @@ import {
   PanelLeft,
   PanelLeftOpen,
   Gift,
+  Package,
   LucideIcon,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
@@ -36,24 +36,19 @@ export const AdminLayout = () => {
       label: "Dashboard",
     },
     {
-      key: "/admin/users",
-      icon: Users,
-      label: "User Management",
+      key: "/admin/red-envelopes",
+      icon: Package,
+      label: "Lì xì",
     },
     {
       key: "/admin/prizes",
       icon: Gift,
-      label: "Prize Management",
+      label: "Giải thưởng",
     },
     {
-      key: "/admin/lobbies",
-      icon: Home,
-      label: "Lobby Management",
-    },
-    {
-      key: "/admin/games",
-      icon: Home,
-      label: "Game Management",
+      key: "/admin/assignments",
+      icon: User,
+      label: "Chỉ định",
     },
   ];
 
@@ -109,7 +104,7 @@ export const AdminLayout = () => {
               collapsed ? "text-base" : "text-xl"
             )}
           >
-            {collapsed ? "TNH" : "Trick Nổ Hủ"}
+            {collapsed ? "Admin" : "Admin lì xì"}
           </h1>
         </div>
 
@@ -163,7 +158,7 @@ export const AdminLayout = () => {
             {/* Back Button */}
             <Button
               onClick={() => navigate("/")}
-              className="bg-gradient-to-r from-cyan-500 to-green-500 hover:from-cyan-600 hover:to-green-600 text-white border-0"
+              className="bg-[#f97316] text-white border-0"
             >
               <ChevronLeft className="w-4 h-4 mr-2" />
               Quay lại

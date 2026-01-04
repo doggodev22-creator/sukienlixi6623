@@ -1,65 +1,13 @@
 import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2, X, AlertCircle } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import { cn } from "../../lib/utils";
-import { useAuth } from "../../contexts/AuthContext";
-import { userService, User as ApiUser } from "../../services/user.service";
-
-// Import User type from service
-import { User } from "../../services/user.service";
+import { userService, User } from "../../services/user.service";
 
 interface PaginationState {
   current: number;
   pageSize: number;
   total: number;
 }
-
-// Placeholder implementations for missing services/contexts
-const axiosInstance = {
-  get: async (url: string, config?: any) => {
-    console.log("GET request to:", url, config);
-    // Mock data for development
-    return {
-      data: [
-        {
-          id: 1,
-          name: "John Doe",
-          phone: "123456789",
-          balance: 1000,
-          role: "customer" as const,
-          created_at: "2024-01-01T00:00:00Z",
-        },
-        {
-          id: 2,
-          name: "Admin User",
-          phone: "***",
-          balance: 5000,
-          role: "admin" as const,
-          created_at: "2024-01-01T00:00:00Z",
-        },
-      ],
-      pagination: {
-        page: 1,
-        limit: 10,
-        total: 2,
-      },
-    };
-  },
-  post: async (url: string, data: any) => {
-    console.log("POST request to:", url, data);
-    return { data: { id: Date.now(), ...data } };
-  },
-  put: async (url: string, data: any) => {
-    console.log("PUT request to:", url, data);
-    return { data };
-  },
-  delete: async (url: string) => {
-    console.log("DELETE request to:", url);
-    return { data: null };
-  },
-};
-
-// Import useAuth from AuthContext
 
 // Custom toast hook
 const useToast = () => {
@@ -80,7 +28,6 @@ const useToast = () => {
 };
 
 const Admin: React.FC = () => {
-  const { user: currentUser } = useAuth();
   const { toast } = useToast();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
@@ -98,10 +45,8 @@ const Admin: React.FC = () => {
   });
   const [deleteConfirmUser, setDeleteConfirmUser] = useState<User | null>(null);
 
-  const isSuperAdmin = currentUser?.role === "superadmin";
-
   useEffect(() => {
-    fetchUsers(pagination.current, pagination.pageSize);
+    fetchUsers();
   }, []);
 
   const fetchUsers = async () => {
@@ -109,7 +54,7 @@ const Admin: React.FC = () => {
       setLoading(true);
       const usersData = await userService.getAllUsers();
       setUsers(usersData);
-      setPagination(prev => ({
+      setPagination((prev) => ({
         ...prev,
         total: usersData.length,
       }));
@@ -125,7 +70,7 @@ const Admin: React.FC = () => {
   };
 
   const handleTableChange = (page: number, pageSize: number) => {
-    setPagination(prev => ({ ...prev, current: page, pageSize }));
+    setPagination((prev) => ({ ...prev, current: page, pageSize }));
   };
 
   const handleCreate = () => {
@@ -141,11 +86,9 @@ const Admin: React.FC = () => {
   const handleEdit = (user: User) => {
     setEditingUser(user);
     setFormData({
-      name: user.name,
-      phone: user.phone === "***" ? "" : user.phone || "",
-      password: "",
-      balance: user.balance,
-      role: user.role,
+      name: user.name || "",
+      phone: user.phone || "",
+      email: user.email || "",
     });
     setModalVisible(true);
   };
@@ -189,7 +132,6 @@ const Admin: React.FC = () => {
       return;
     }
 
-
     try {
       if (editingUser) {
         await userService.updateUser(editingUser.id, {
@@ -229,27 +171,6 @@ const Admin: React.FC = () => {
     }
   };
 
-  // Kiểm tra xem có thể edit user này không
-  const canEdit = (user: User): boolean => {
-    if (isSuperAdmin) return true;
-    // Admin không được edit admin khác
-    if (user.role === "admin" || user.role === "superadmin") {
-      return false;
-    }
-    return true;
-  };
-
-  // Kiểm tra xem có thể delete user này không
-  const canDelete = (user: User): boolean => {
-    if (isSuperAdmin) return true;
-    // Admin không được delete admin khác
-    if (user.role === "admin" || user.role === "superadmin") {
-      return false;
-    }
-    return true;
-  };
-
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -264,7 +185,7 @@ const Admin: React.FC = () => {
         </div>
         <Button
           onClick={handleCreate}
-          className="bg-blue-600 hover:bg-blue-700"
+          className="bg-[#f97316] text-white border-0"
         >
           <Plus className="w-4 h-4 mr-2" />
           Add User
@@ -339,49 +260,33 @@ const Admin: React.FC = () => {
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      {user.totalAmount ? user.totalAmount.toLocaleString() : '0'}
+                      {user.totalAmount
+                        ? user.totalAmount.toLocaleString()
+                        : "0"}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
                       {user.totalPrizes}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {user.created_at
-                        ? new Date(user.created_at).toLocaleString()
+                      {user.createdAt
+                        ? new Date(user.createdAt).toLocaleString()
                         : "-"}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm space-x-2">
                       <Button
                         onClick={() => handleEdit(user)}
-                        disabled={!canEdit(user)}
                         variant="outline"
                         size="sm"
-                        className={cn(
-                          "text-blue-600 border-blue-600 hover:bg-blue-50",
-                          !canEdit(user) && "opacity-50 cursor-not-allowed"
-                        )}
-                        title={
-                          !canEdit(user)
-                            ? "Cannot edit admin users"
-                            : "Edit user"
-                        }
+                        className="text-blue-600 border-blue-600 hover:bg-blue-50"
                       >
                         <Edit className="w-4 h-4 mr-1" />
                         Edit
                       </Button>
                       <Button
                         onClick={() => setDeleteConfirmUser(user)}
-                        disabled={!canDelete(user)}
                         variant="outline"
                         size="sm"
-                        className={cn(
-                          "text-red-600 border-red-600 hover:bg-red-50",
-                          !canDelete(user) && "opacity-50 cursor-not-allowed"
-                        )}
-                        title={
-                          !canDelete(user)
-                            ? "Cannot delete admin users"
-                            : "Delete user"
-                        }
+                        className="text-red-600 border-red-600 hover:bg-red-50"
                       >
                         <Trash2 className="w-4 h-4 mr-1" />
                         Delete
@@ -490,74 +395,6 @@ const Admin: React.FC = () => {
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white disabled:bg-gray-100 dark:disabled:bg-gray-600"
                   required={!editingUser}
                 />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Password {editingUser ? "" : "*"}
-                </label>
-                <input
-                  type="password"
-                  value={formData.password}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password: e.target.value })
-                  }
-                  placeholder={
-                    editingUser ? "Leave empty to keep current password" : ""
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                  required={!editingUser}
-                  minLength={6}
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  Minimum 6 characters
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Balance
-                </label>
-                <input
-                  type="number"
-                  value={formData.balance}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      balance: parseFloat(e.target.value) || 0,
-                    })
-                  }
-                  min={0}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Role *
-                </label>
-                <select
-                  value={formData.role}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      role: e.target.value as User["role"],
-                    })
-                  }
-                  disabled={!isSuperAdmin && editingUser?.role === "admin"}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white disabled:bg-gray-100 dark:disabled:bg-gray-600"
-                >
-                  <option value="customer">Customer</option>
-                  {isSuperAdmin && <option value="admin">Admin</option>}
-                  {isSuperAdmin && (
-                    <option value="superadmin">SuperAdmin</option>
-                  )}
-                </select>
-                {!isSuperAdmin && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    Only SuperAdmin can assign admin roles
-                  </p>
-                )}
               </div>
 
               <div className="flex justify-end space-x-3 pt-4">

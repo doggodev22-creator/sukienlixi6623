@@ -6,6 +6,7 @@ export interface Prize {
   description?: string;
   image?: string;
   value?: number;
+  type?: string;
   totalCount: number;
   usedCount: number;
   isActive: boolean;
@@ -33,15 +34,22 @@ export interface CreatePrizeData {
   name: string;
   description?: string;
   image?: string;
+  imageFile?: File | null;
+  imagePreview?: string;
   value?: number;
+  type?: string;
   totalCount?: number;
+  isActive?: boolean;
 }
 
 export interface UpdatePrizeData {
   name?: string;
   description?: string;
   image?: string;
+  imageFile?: File | null;
+  imagePreview?: string;
   value?: number;
+  type?: string;
   totalCount?: number;
   isActive?: boolean;
 }
@@ -65,13 +73,52 @@ class PrizeService {
     return response.data.prize;
   }
 
-  async createPrize(prizeData: CreatePrizeData): Promise<Prize> {
-    const response = await api.post<PrizeResponse>('/admin/prizes', prizeData);
+  async createPrize(prizeData: CreatePrizeData, imageFile?: File | null): Promise<Prize> {
+    const formData = new FormData();
+    
+    formData.append('name', prizeData.name);
+    if (prizeData.description) formData.append('description', prizeData.description);
+    if (prizeData.value !== undefined) formData.append('value', prizeData.value.toString());
+    if (prizeData.totalCount !== undefined) formData.append('totalCount', prizeData.totalCount.toString());
+    if (prizeData.type) formData.append('type', prizeData.type);
+    
+    // Nếu có file upload thì gửi file, nếu không thì gửi URL
+    if (imageFile) {
+      formData.append('image', imageFile);
+    } else if (prizeData.image) {
+      formData.append('image', prizeData.image);
+    }
+
+    const response = await api.post<PrizeResponse>('/admin/prizes', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
     return response.data.prize;
   }
 
-  async updatePrize(id: number, prizeData: UpdatePrizeData): Promise<Prize> {
-    const response = await api.put<PrizeResponse>(`/admin/prizes/${id}`, prizeData);
+  async updatePrize(id: number, prizeData: UpdatePrizeData, imageFile?: File | null): Promise<Prize> {
+    const formData = new FormData();
+    
+    if (prizeData.name) formData.append('name', prizeData.name);
+    if (prizeData.description !== undefined) formData.append('description', prizeData.description || '');
+    if (prizeData.value !== undefined) formData.append('value', prizeData.value.toString());
+    if (prizeData.totalCount !== undefined) formData.append('totalCount', prizeData.totalCount.toString());
+    if (prizeData.type) formData.append('type', prizeData.type);
+    if (prizeData.isActive !== undefined) formData.append('isActive', prizeData.isActive.toString());
+    
+    // Nếu có file upload mới thì gửi file, nếu không và có URL thì gửi URL
+    if (imageFile) {
+      formData.append('image', imageFile);
+    } else if (prizeData.image !== undefined) {
+      formData.append('image', prizeData.image || '');
+    }
+
+    const response = await api.put<PrizeResponse>(`/admin/prizes/${id}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
     return response.data.prize;
   }
 

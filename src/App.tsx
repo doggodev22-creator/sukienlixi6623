@@ -6,12 +6,15 @@ import {
 } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
-import Login from "./screens/Login";
+import UserLogin from "./screens/UserLogin";
+import AdminLogin from "./screens/AdminLogin";
 import Home from "./screens/Home";
 import { Slide } from "./screens/Slide";
 import AdminLayout from "./layouts/AdminLayout";
-import Admin from "./screens/Admin/Admin";
+import RedEnvelopeManagement from "./screens/Admin/RedEnvelopeManagement";
 import PrizeManagement from "./screens/Admin/PrizeManagement";
+import AssignmentManagement from "./screens/Admin/AssignmentManagement";
+import Dashboard from "./screens/Admin/Dashboard";
 
 function App(): JSX.Element {
   return (
@@ -20,16 +23,17 @@ function App(): JSX.Element {
         <div className="App">
           <Routes>
             {/* Public Routes */}
-            <Route path="/login" element={<Login />} />
+            <Route path="/login" element={<UserLogin />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
 
             {/* Public Landing Page */}
             <Route path="/" element={<Slide />} />
 
-            {/* Protected Dashboard */}
+            {/* Protected Dashboard - chỉ dành cho user, không phải admin */}
             <Route
               path="/dashboard"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute isAdminRoute={false}>
                   <Home />
                 </ProtectedRoute>
               }
@@ -39,32 +43,15 @@ function App(): JSX.Element {
             <Route
               path="/admin"
               element={
-                <ProtectedRoute requiredRole="admin">
+                <ProtectedRoute requiredRole="admin" isAdminRoute={true}>
                   <AdminLayout />
                 </ProtectedRoute>
               }
             >
-              <Route path="users" element={<Admin />} />
+              <Route index element={<Dashboard />} />
+              <Route path="red-envelopes" element={<RedEnvelopeManagement />} />
               <Route path="prizes" element={<PrizeManagement />} />
-              <Route
-                path="lobbies"
-                element={
-                  <div className="p-6">
-                    <h1>Lobby Management</h1>
-                    <p>Coming soon...</p>
-                  </div>
-                }
-              />
-              <Route
-                path="games"
-                element={
-                  <div className="p-6">
-                    <h1>Game Management</h1>
-                    <p>Coming soon...</p>
-                  </div>
-                }
-              />
-              <Route index element={<Navigate to="/admin/users" replace />} />
+              <Route path="assignments" element={<AssignmentManagement />} />
             </Route>
 
             {/* Game Route - dành cho tất cả user đã đăng nhập */}
